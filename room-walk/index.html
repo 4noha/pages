@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>8畳の和室を歩く — フォトグラメトリの部屋</title>
+<meta name="description" content="スマホの動画 2 本から作った 8 畳の和室の 3D モデル。ブラウザの中を歩き回れます。">
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; background: #0c0d10; color: #e8e6e1; overflow: hidden;
+    font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif; }
+  canvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
+  #overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(12, 13, 16, .78); z-index: 10; text-align: center; padding: 24px; }
+  #panel { max-width: 30em; }
+  h1 { font-size: 1.35rem; font-weight: 600; margin: 0 0 .4em; }
+  p { margin: .5em 0; line-height: 1.7; color: #c9c5bd; font-size: .92rem; }
+  #bar { height: 4px; background: #2a2c33; border-radius: 2px; margin: 1.2em 0 .6em; overflow: hidden; }
+  #fill { height: 100%; width: 0; background: #d9a35c; transition: width .15s; }
+  button { font: inherit; color: #14151a; background: #d9a35c; border: 0; border-radius: 6px;
+    padding: .7em 1.6em; font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: .35; cursor: default; }
+  table { margin: 1em auto; border-collapse: collapse; font-size: .85rem; color: #c9c5bd; text-align: left; }
+  td { padding: .15em .7em; }
+  td:first-child { color: #e8e6e1; white-space: nowrap; }
+  #hud { position: fixed; left: 12px; bottom: 12px; z-index: 5; display: flex; gap: 8px; }
+  #hud button { background: rgba(30, 32, 38, .72); color: #e8e6e1; font-weight: 500; padding: .5em .9em; font-size: .82rem; }
+  #note { position: fixed; right: 12px; bottom: 12px; z-index: 5; font-size: .72rem; color: #8d8a84; }
+  #note a { color: #b9b5ad; }
+  .touch-only { display: none; }
+  @media (pointer: coarse) { .touch-only { display: table-row; } .mouse-only { display: none; } }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./lib/three/build/three.module.js", "three/addons/": "./lib/three/addons/" } }
+</script>
+</head>
+<body>
+<div id="overlay">
+  <div id="panel">
+    <h1>8畳の和室を歩く</h1>
+    <p>スマホの動画 2 本から作った部屋の 3D モデルです。<br>寸法は実寸（約 3.5 × 3.5 m）。</p>
+    <div id="bar"><div id="fill"></div></div>
+    <p id="status">読み込み中…</p>
+    <button id="start" disabled>中に入る</button>
+    <table>
+      <tr class="mouse-only"><td>W A S D / 矢印</td><td>歩く（Shift で速く）</td></tr>
+      <tr class="mouse-only"><td>マウス</td><td>見回す（Esc で解除）</td></tr>
+      <tr class="mouse-only"><td>C</td><td>座る / 立つ</td></tr>
+      <tr class="mouse-only"><td>F</td><td>自由に飛ぶ（Q / E で上下）</td></tr>
+      <tr class="touch-only"><td>画面の左半分</td><td>ドラッグで歩く</td></tr>
+      <tr class="touch-only"><td>画面の右半分</td><td>ドラッグで見回す</td></tr>
+    </table>
+  </div>
+</div>
+<div id="hud">
+  <button id="sit">座る</button>
+  <button id="fly">飛ぶ</button>
+  <button id="quality">高画質</button>
+</div>
+<div id="note">three.js</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
