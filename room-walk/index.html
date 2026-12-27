@@ -34,7 +34,7 @@
   table { margin: 1em auto; border-collapse: collapse; font-size: .85rem; color: #c9c5bd; text-align: left; }
   td { padding: .15em .7em; }
   td:first-child { color: #e8e6e1; white-space: nowrap; }
-  #hud { position: fixed; left: 12px; bottom: 12px; z-index: 5; display: flex; gap: 8px; }
+  #hud { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; }
   #hud button { background: rgba(30, 32, 38, .72); color: #e8e6e1; font-weight: 500; padding: .5em .9em; font-size: .82rem; }
   #note { position: fixed; right: 12px; bottom: 12px; z-index: 5; font-size: .72rem; color: #8d8a84; }
   #note a { color: #b9b5ad; }
@@ -57,9 +57,13 @@
       <tr class="mouse-only"><td>W A S D / 矢印</td><td>歩く（Shift で速く）</td></tr>
       <tr class="mouse-only"><td>マウス</td><td>見回す（Esc で解除）</td></tr>
       <tr class="mouse-only"><td>C</td><td>座る / 立つ</td></tr>
+      <tr class="mouse-only"><td>M</td><td>材料の切り替え（写真 ⇔ PBR）。PBR 中は 1〜7 でデライト / 灯り / 色合わせ / 手持ち灯 / マスク表示 / 補修（ライトの角）/ 机の木目</td></tr>
+      <tr class="mouse-only"><td>ホイール / + −</td><td>ズーム（0 か Z で等倍に戻す）</td></tr>
       <tr class="mouse-only"><td>F</td><td>自由に飛ぶ（Q / E で上下）</td></tr>
+      <tr class="mouse-only"><td>X</td><td>名札が出ている物の作者の X を開く（クリックでも開く。金の色紙だけはクリックでカメラが回る）</td></tr>
       <tr class="touch-only"><td>画面の左半分</td><td>ドラッグで歩く</td></tr>
       <tr class="touch-only"><td>画面の右半分</td><td>ドラッグで見回す</td></tr>
+      <tr class="touch-only"><td>2 本指でつまむ</td><td>ズーム（×の数字を押すと等倍に戻る）</td></tr>
     </table>
   </div>
 </div>
@@ -67,8 +71,13 @@
   <button id="sit">座る</button>
   <button id="fly">飛ぶ</button>
   <button id="quality">高画質</button>
+  <button id="matsynth">Matsynth</button>
+  <button id="pbrD" style="display:none"></button><button id="pbrL" style="display:none"></button><button id="pbrK" style="display:none"></button><button id="pbrT" style="display:none"></button><button id="pbrB" style="display:none"></button><button id="pbrP" style="display:none"></button><button id="pbrW" style="display:none"></button><button id="pbrG" style="display:none"></button><button id="pbrS" style="display:none"></button><button id="pbrN" style="display:none"></button><button id="pbrO" style="display:none"></button><button id="pbrJ" style="display:none"></button><button id="pbrQ" style="display:none"></button><button id="pbrY" style="display:none"></button><button id="pbrH" style="display:none"></button><button id="pbrH3" style="display:none"></button><button id="pbrE" style="display:none"></button><button id="pbrC" style="display:none"></button><button id="pbrM" style="display:none"></button><button id="pbrZ" style="display:none"></button>
+  <button id="zout" title="ズームを戻す方向">−</button>
+  <button id="zoomv" title="押すと等倍に戻る">×1.0</button>
+  <button id="zin" title="ズーム">＋</button>
 </div>
 <div id="note">three.js</div>
-<script type="module" src="./main.js"></script>
+<script type="module" src="./main.js?v=97"></script>
 </body>
 </html>
