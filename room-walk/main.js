@@ -3,13 +3,13 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { setupMatsynth } from './matsynth/matsynth.js?v=97';
-import { setupPbr } from './pbr/pbr.js?v=97';
-import { setupDoorLowBasic, moveDoors } from './door/door.js?v=97';
-import { setupLabels } from './labels/labels.js?v=97';
-import { setupHatsuri } from './hatsuri/hatsuri.js?v=97';
+import { setupMatsynth } from './matsynth/matsynth.js?v=107';
+import { setupPbr } from './pbr/pbr.js?v=107';
+import { setupDoorLowBasic, moveDoors } from './door/door.js?v=107';
+import { setupLabels } from './labels/labels.js?v=107';
+import { setupHatsuri } from './hatsuri/hatsuri.js?v=107';
 let pbr = null;
-let labels = null; setupLabels(97).then((l) => { labels = l; window.__labels = l; }).catch((e) => console.error('labels', e));   // v67: 物の名札
+let labels = null; setupLabels(107).then((l) => { labels = l; window.__labels = l; }).catch((e) => console.error('labels', e));   // v67: 物の名札
 
 const params = new URLSearchParams(location.search);
 const quality = params.get('q') === '8k' ? '8k' : '4k';
@@ -24,7 +24,7 @@ document.body.appendChild(renderer.domElement);
 const canvas = renderer.domElement;
 
 const scene = new THREE.Scene();
-const hatsuri = setupHatsuri(scene, 97); window.__hatsuri = hatsuri;   // v77: こたつの中のはつり(別データ)
+const hatsuri = setupHatsuri(scene, 107); window.__hatsuri = hatsuri;   // v77: こたつの中のはつり(別データ)
 scene.background = new THREE.Color(0x0c0d10);
 const camera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.03, 60);
 camera.rotation.order = 'YXZ';

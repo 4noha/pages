@@ -104,7 +104,7 @@ void main() {
     if (r.x > 0.700 && r.x < 2.124 && r.y > 3.33 && r.y < 3.625) { float xi = clamp(r.x, 0.76, 2.084), top = xi < 1.530 ? 0.755 : xi < 1.718 ? 0.798 : xi < 1.906 ? 0.534 : 0.271;
       bool post = r.y > 3.595 && ((r.x > 0.82 && r.x < 0.90) || (r.x > 1.68 && r.x < 1.78));          // 障子の縦の太い桟(y 3.60 まで手前に出ている)は残す
       if (r.z >= top - 0.012 && r.z < top + 0.45 && !post) { bool keep = false;
-        if (r.y > 3.595) { vec3 pc = texture(uMap, vUv).rgb; float mx = max(pc.r, max(pc.g, pc.b)), mn = min(pc.r, min(pc.g, pc.b)); keep = mx > 0.45 && (mx - mn) < 0.18 * mx; }   // 奥の 3cm は、障子紙(明るくて色が薄い)なら残す。紙が手前へふくらんだ所に穴をあけない
+        if (r.y > 3.595) { vec3 pc = texture(uMap, vUv).rgb; float mx = max(pc.r, max(pc.g, pc.b)), mn = min(pc.r, min(pc.g, pc.b)); keep = mx > 0.45 && (mx - mn) < 0.18 * mx && !(r.x > 1.906 && r.z < top + 0.12); }   // v98: 右端の低い段のすぐ上は残さない(前のスキャンのカードのへりが白くて紙と見分けられず、帯になって残っていた)   // 奥の 3cm は、障子紙(明るくて色が薄い)なら残す。紙が手前へふくらんだ所に穴をあけない
         if (!keep) discard; } }                                         // 奥は障子の面(y 3.64 前後)の 1.5cm 手前まで
     if (r.x >= 2.094 && r.x < 2.124 && r.y > 3.405 && r.y < 3.600 && r.z > 0.060 && r.z < 0.259) discard;   // 右端の箱の側板の外側の皮
   }

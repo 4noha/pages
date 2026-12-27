@@ -1,0 +1,26 @@
+{
+ "note": "立体版の glb の中の部品の絵を、別の画像に貼り替える(v102)。uv_rect = その画像が元の UV のどの範囲 [u0, v0, u1, v1] に当たるか。left_sticker_0: glb の中の絵(left_top)はシールの頭の上と右端が切れていて、切れた先が縁の色で伸びていた。同じ元画像(spirula-studio の tops_src_left/mosaic.png)から、シール全体が入る範囲を切り出し直した(shelf3d/make_left_sticker.py)",
+ "retex": [
+  {
+   "node": "left_sticker_0",
+   "image": "left_sticker.jpg",
+   "uv_rect": [
+    0.15,
+    -0.22,
+    1.03,
+    0.9
+   ]
+  },
+  {
+   "node": "stepB_card_4",
+   "image": "stepB_card.jpg",
+   "uv_rect": [
+    0.237,
+    0.259,
+    0.679,
+    0.898
+   ],
+   "note": "v104: 黒いケース入りの赤と黄色のカード。ユーザーが渡した写真から make_card_photo.py で作る"
+  }
+ ]
+}
