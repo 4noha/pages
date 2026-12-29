@@ -3,13 +3,14 @@
  "retex": [
   {
    "node": "left_sticker_0",
-   "image": "left_sticker.jpg",
+   "image": "left_sticker.webp",
    "uv_rect": [
     0.15,
     -0.22,
     1.03,
     0.9
-   ]
+   ],
+   "quad": true
   },
   {
    "node": "stepB_card_4",
@@ -21,6 +22,86 @@
     0.898
    ],
    "note": "v104: 黒いケース入りの赤と黄色のカード。ユーザーが渡した写真から make_card_photo.py で作る"
+  },
+  {
+   "node": "shelf_sticker_1",
+   "image": "top_plate.jpg",
+   "uv_rect": [
+    -0.129557,
+    -0.475369,
+    1.026693,
+    1.044335
+   ]
+  },
+  {
+   "node": "shelf_sticker_2",
+   "image": "top_plate.jpg",
+   "uv_rect": [
+    -0.129557,
+    -0.475369,
+    1.026693,
+    1.044335
+   ]
+  },
+  {
+   "node": "shelf_sticker_3",
+   "image": "top_plate.jpg",
+   "uv_rect": [
+    -0.129557,
+    -0.475369,
+    1.026693,
+    1.044335
+   ]
+  },
+  {
+   "node": "shelf_sticker_4",
+   "image": "top_plate.jpg",
+   "uv_rect": [
+    -0.129557,
+    -0.475369,
+    1.026693,
+    1.044335
+   ]
+  },
+  {
+   "node": "shelf_sticker_5",
+   "image": "top_plate.jpg",
+   "uv_rect": [
+    -0.129557,
+    -0.475369,
+    1.026693,
+    1.044335
+   ]
+  },
+  {
+   "node": "shelf_card_1",
+   "image": "top_plate.jpg",
+   "uv_rect": [
+    -0.129557,
+    -0.475369,
+    1.026693,
+    1.044335
+   ]
+  },
+  {
+   "node": "shelf_card_2",
+   "image": "top_plate.jpg",
+   "uv_rect": [
+    -0.129557,
+    -0.475369,
+    1.026693,
+    1.044335
+   ]
+  },
+  {
+   "node": "shelf_card_3",
+   "image": "top_plate.jpg",
+   "uv_rect": [
+    -0.129557,
+    -0.475369,
+    1.026693,
+    1.044335
+   ]
   }
  ]
 }

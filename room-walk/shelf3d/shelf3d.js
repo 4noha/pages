@@ -27,11 +27,33 @@ export function setupShelf3d(scene, U, version, renderer, SHELF_VS, onReady) {  
         for (let i = 0; i < I.length; i += 3) { a.fromBufferAttribute(P, I[i]).applyMatrix4(o.matrixWorld); b.fromBufferAttribute(P, I[i + 1]).applyMatrix4(o.matrixWorld); c.fromBufferAttribute(P, I[i + 2]).applyMatrix4(o.matrixWorld);
           if (b.sub(a).cross(c.sub(a)).normalize().z > 0.3) keep.push(I[i], I[i + 1], I[i + 2]); }
         st.stand_faces = [I.length / 3, keep.length / 3]; if (keep.length) g.setIndex(keep); } });   // v94: アクリルスタンド(glb で BLEND)。絵のまわりの透明な板(絵の α 0.07)が、不透明に描かれて白く見えていた。シェーダーは α をそのまま出しているので、合成を有効にするだけ
+    const texCache = new Map(), loadTex = (name) => { if (!texCache.has(name)) texCache.set(name, new THREE.TextureLoader().loadAsync(new URL(`../assets/shelf3d/${name}?v=${version}`, import.meta.url).href).then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = an; t.needsUpdate = true; return t; }).catch(() => null)); return texCache.get(name); };   // 同じ絵を何度も読まない(v108)
+    const shMat = (tex) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: SHELF_VS, fragmentShader: frag, side: THREE.DoubleSide,
+      uniforms: { ...U, uMap: { value: dummy }, uMask: { value: dummy }, uBake: { value: dummy }, uBakeRect: { value: new THREE.Vector4(0, 0, 1, 0) }, uShTex: { value: tex } } });
+    const tp = await fetch(new URL(`../assets/shelf3d/top_plate.json?v=${version}`, import.meta.url)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (tp) {                                                                                    // v108: いちばん上の天板を、1 枚の木目の絵で描き直す(assets/shelf3d/top_plate.json、shelf3d/make_top_plate.py)。元の写真の板は、ぬいぐるみに隠れていた所が透明で、単色の埋め板とスキャンの切れ端がシールのまわりに見えていた
+      const tex = await loadTex(tp.image);
+      if (tex) { gltf.scene.updateMatrixWorld(true); gltf.scene.traverse((o) => { if (tp.hide.includes(o.name)) o.visible = false; if (tp.lift && tp.lift[o.name]) o.position.y += tp.lift[o.name]; });
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(tp.pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(tp.uv, 2)); g.setIndex(tp.idx); g.computeVertexNormals();
+        const m = new THREE.Mesh(g, shMat(tex)); m.name = 'shelf3d_top_plate'; m.frustumCulled = false; gltf.scene.add(m);
+        const cl = tp.cut, scan = cl && gltf.scene.getObjectByName(cl.mesh);                       // スキャンの天板の皮(板の面のすぐ上下で上を向いた面と、板に張り付いた薄い面)を外す。上に載っている物(ぬいぐるみ・箱・石・カメラ)は残る
+        if (scan && scan.geometry.index) { const P = scan.geometry.attributes.position, I = scan.geometry.index.array, keep = [], q = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], e1 = new THREE.Vector3(), e2 = new THREE.Vector3(); let cut = 0;
+          for (let i = 0; i < I.length; i += 3) { let x = 0, y = 0, z = 0, lo = 1e9, hi = -1e9; for (let k = 0; k < 3; k++) { q[k].fromBufferAttribute(P, I[i + k]).applyMatrix4(scan.matrixWorld); const d = q[k].y - (cl.plane[0] * q[k].x + cl.plane[1] * -q[k].z + cl.plane[2]); lo = Math.min(lo, d); hi = Math.max(hi, d); x += q[k].x / 3; y += -q[k].z / 3; z += q[k].y / 3; }
+            if (x > cl.x0 && x < cl.x1 && y > cl.y0 && y < cl.y1 && lo > cl.below_m) { const up = e1.subVectors(q[1], q[0]).cross(e2.subVectors(q[2], q[0])).normalize().y;   // 上を向いた面だけ(物の底は外さない)
+              if ((hi < cl.above_m && up > cl.up_min) || (hi < cl.flat_above_m && lo > cl.flat_below_m)) { cut++; continue; } }
+            keep.push(I[i], I[i + 1], I[i + 2]); }
+          scan.geometry.setIndex(keep); st.top_cut = cut; } } }
     const rt = await fetch(new URL(`../assets/shelf3d/retex.json?v=${version}`, import.meta.url)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     for (const e of (rt ? rt.retex : [])) {                                                      // v102: 部品の絵を別の画像に貼り替える(assets/shelf3d/retex.json)。glb の中の絵が部品の途中で切れている所の作り直し
-      const o = gltf.scene.getObjectByName(e.node), tex = o && await new THREE.TextureLoader().loadAsync(new URL(`../assets/shelf3d/${e.image}?v=${version}`, import.meta.url).href).catch(() => null); if (!tex) continue;
-      tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = false; tex.anisotropy = an; tex.needsUpdate = true; const [u0, v0, u1, v1] = e.uv_rect, uvA = o.geometry.attributes.uv.clone();
+      const o = gltf.scene.getObjectByName(e.node), tex = o && await loadTex(e.image); if (!tex) continue;
+      const [u0, v0, u1, v1] = e.uv_rect, uvA = o.geometry.attributes.uv.clone();
       for (let i = 0; i < uvA.count; i++) uvA.setXY(i, (uvA.getX(i) - u0) / (u1 - u0), (uvA.getY(i) - v0) / (v1 - v0)); o.geometry = o.geometry.clone(); o.geometry.setAttribute('uv', uvA);
+      if (e.quad) {                                                                              // v109: 板の形(古い輪郭の多角形)が絵より小さく、シールのふちを切り落としていた。絵の全体が入る四角の板に替える(輪郭は絵の透明で出る)。位置 = a + b u + c v を、元の頂点から最小二乗で求める
+        const Pp = o.geometry.attributes.position, n = uvA.count, M = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], R = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+        for (let i = 0; i < n; i++) { const b = [1, uvA.getX(i), uvA.getY(i)], pp = [Pp.getX(i), Pp.getY(i), Pp.getZ(i)]; for (let r = 0; r < 3; r++) { for (let c = 0; c < 3; c++) M[r][c] += b[r] * b[c]; for (let k = 0; k < 3; k++) R[r][k] += b[r] * pp[k]; } }
+        const m3 = new THREE.Matrix3().set(...M[0], ...M[1], ...M[2]).invert().elements, co = [0, 1, 2].map((r) => [0, 1, 2].map((k) => m3[r] * R[0][k] + m3[r + 3] * R[1][k] + m3[r + 6] * R[2][k]));   // elements は列優先。対称行列なので行と列は同じ
+        const at = (u, v) => [0, 1, 2].map((k) => co[0][k] + co[1][k] * u + co[2][k] * v), g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute([...at(0, 0), ...at(1, 0), ...at(1, 1), ...at(0, 1)], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); g.setIndex([0, 1, 2, 0, 2, 3]); g.computeVertexNormals(); o.geometry = g; }
       o.material = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: SHELF_VS, fragmentShader: frag, side: THREE.DoubleSide,
         uniforms: { ...U, uMap: { value: dummy }, uMask: { value: dummy }, uBake: { value: dummy }, uBakeRect: { value: new THREE.Vector4(0, 0, 1, 0) }, uShTex: { value: tex } } }); }
     const sc = await fetch(new URL(`../assets/shelf3d/stepC.json?v=${version}`, import.meta.url)).then((r) => (r.ok ? r.json() : null)).catch(() => null);

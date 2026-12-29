@@ -1,16 +1,16 @@
 // PBR 版(手元の試作): デライト + 接写基準の色 + マスク画像での塗り分け + 灯りの計算。作り方は pbr/make_maps.py と pbr/build_pbr.py。
 import * as THREE from 'three';
-import { setupPatch, GLOWS } from '../patch/patch.js?v=107';
-import { setupShikishi } from '../shikishi/shikishi.js?v=107';
-import { setupPins } from '../pins/pins.js?v=107';
-import { setupBoard } from '../board/board.js?v=107';
-import { setupDoorLow, postLook } from '../door/door.js?v=107';
-import { setupGlass } from '../glass/glass.js?v=107';
-import { setupKamoi } from '../kamoi/kamoi.js?v=107';
-import { setupShelf, SHELF_VS } from '../shelf/shelf.js?v=107';
-import { setupShelf3d } from '../shelf3d/shelf3d.js?v=107';
-import { setupLcd } from '../lcd/lcd.js?v=107';
-import { setupLwall } from '../lwall/lwall.js?v=107';
+import { setupPatch, GLOWS } from '../patch/patch.js?v=113';
+import { setupShikishi } from '../shikishi/shikishi.js?v=113';
+import { setupPins } from '../pins/pins.js?v=113';
+import { setupBoard } from '../board/board.js?v=113';
+import { setupDoorLow, postLook } from '../door/door.js?v=113';
+import { setupGlass } from '../glass/glass.js?v=113';
+import { setupKamoi } from '../kamoi/kamoi.js?v=113';
+import { setupShelf, SHELF_VS } from '../shelf/shelf.js?v=113';
+import { setupShelf3d } from '../shelf3d/shelf3d.js?v=113';
+import { setupLcd } from '../lcd/lcd.js?v=113';
+import { setupLwall } from '../lwall/lwall.js?v=113';
 const V = '38';
 const text = (p) => fetch(new URL(`${p}?v=${V}`, import.meta.url), { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(p + ' ' + r.status); return r.text(); });
 const VS_ROOM = /* glsl */`
