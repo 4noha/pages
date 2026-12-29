@@ -80,6 +80,18 @@ export function setupShelf3d(scene, U, version, renderer, SHELF_VS, onReady) {  
         const m = new THREE.Mesh(g, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: SHELF_VS, fragmentShader: frag, side: THREE.DoubleSide,
           uniforms: { ...U, uMap: { value: dummy }, uMask: { value: dummy }, uBake: { value: dummy }, uBakeRect: { value: new THREE.Vector4(0, 0, 1, 0) }, uShTex: { value: tex } } }));
         m.name = 'shelf3d_stepC'; m.frustumCulled = false; gltf.scene.add(m); } }
+    const sj = await fetch(new URL(`../assets/shelf3d/shoji_p3.json?v=${version}`, import.meta.url)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (sj) {                                                                                    // v117: 右から 2 枚目の障子の内側を、平らな紙と角のある桟の形に作り直す(shelf3d/make_shoji_panel.py)。絵と塗り分けは部屋のスキャンを正面向きに描き直したもので、材質は部屋と同じシェーダ(色の出方を部屋の障子と揃える)。部屋のスキャンの同じ所は pbr/room.frag.glsl の uShoji3 で捨てる
+      let room = null; scene.traverse((o) => { if (o.isMesh && o.name === 'room' && o.material && o.material.uniforms && o.material.uniforms.uMask) room = o; });
+      const ld = (n, srgb) => new THREE.TextureLoader().loadAsync(new URL(`../assets/shelf3d/${n}?v=${version}`, import.meta.url).href).then((t) => { t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 16; t.needsUpdate = true; return t; }).catch(() => null);
+      const [tc, tm] = room ? await Promise.all([ld(sj.image, true), ld(sj.mask, false)]) : [null, null];
+      if (room && tc && tm) { gltf.scene.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(gltf.scene.matrixWorld).invert(), P = [];
+        for (let i = 0; i < sj.pos.length; i += 3) { const v = new THREE.Vector3(sj.pos[i], sj.pos[i + 2], -sj.pos[i + 1]).applyMatrix4(inv); P.push(v.x, v.y, v.z); }   // 部屋の座標 (x, y, z) → three.js (x, z, -y) → 立体版のグループの中の座標
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(sj.uv, 2)); g.setIndex(sj.idx); g.computeVertexNormals();
+        const black = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); black.needsUpdate = true; const rm = room.material;
+        const mat = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: rm.vertexShader, fragmentShader: rm.fragmentShader, side: THREE.DoubleSide,
+          uniforms: { ...rm.uniforms, uMap: { value: tc }, uMask: { value: tm }, uMask2: { value: black }, uUv: { value: new THREE.Matrix3() }, uShoji3: { value: 0 } } });
+        const m = new THREE.Mesh(g, mat); m.name = 'shelf3d_shoji_p3'; m.frustumCulled = false; gltf.scene.add(m); U.uShoji3.value = 1; st.shoji_p3 = true; } }
     const scp = await fetch(new URL(`../assets/shelf3d/stepC_plate.json?v=${version}`, import.meta.url)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     if (scp) {                                                                                   // v114: 右端の低い段の天板(奥は障子まで)・右の側面・手前の小口を 1 つの形で描き直す(assets/shelf3d/stepC_plate.json、shelf3d/make_stepC_plate.py)。板の奥に単色の面とスキャンの切れ端が段々に重なり、右の側面は縁が破れていた
       const tex = await loadTex(scp.image);

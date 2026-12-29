@@ -1,16 +1,16 @@
 // PBR 版(手元の試作): デライト + 接写基準の色 + マスク画像での塗り分け + 灯りの計算。作り方は pbr/make_maps.py と pbr/build_pbr.py。
 import * as THREE from 'three';
-import { setupPatch, GLOWS } from '../patch/patch.js?v=115';
-import { setupShikishi } from '../shikishi/shikishi.js?v=115';
-import { setupPins } from '../pins/pins.js?v=115';
-import { setupBoard } from '../board/board.js?v=115';
-import { setupDoorLow, postLook } from '../door/door.js?v=115';
-import { setupGlass } from '../glass/glass.js?v=115';
-import { setupKamoi } from '../kamoi/kamoi.js?v=115';
-import { setupShelf, SHELF_VS } from '../shelf/shelf.js?v=115';
-import { setupShelf3d } from '../shelf3d/shelf3d.js?v=115';
-import { setupLcd } from '../lcd/lcd.js?v=115';
-import { setupLwall } from '../lwall/lwall.js?v=115';
+import { setupPatch, GLOWS } from '../patch/patch.js?v=118';
+import { setupShikishi } from '../shikishi/shikishi.js?v=118';
+import { setupPins } from '../pins/pins.js?v=118';
+import { setupBoard } from '../board/board.js?v=118';
+import { setupDoorLow, postLook } from '../door/door.js?v=118';
+import { setupGlass } from '../glass/glass.js?v=118';
+import { setupKamoi } from '../kamoi/kamoi.js?v=118';
+import { setupShelf, SHELF_VS } from '../shelf/shelf.js?v=118';
+import { setupShelf3d } from '../shelf3d/shelf3d.js?v=118';
+import { setupLcd } from '../lcd/lcd.js?v=118';
+import { setupLwall } from '../lwall/lwall.js?v=118';
 const V = '38';
 const text = (p) => fetch(new URL(`${p}?v=${V}`, import.meta.url), { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(p + ' ' + r.status); return r.text(); });
 const VS_ROOM = /* glsl */`
@@ -54,7 +54,7 @@ export async function setupPbr(ms, renderer) {
   const lampHome = new THREE.Vector3(...maps.lamp_guess);
   // 灯り: 環境光 0.62 + 天井灯。灯りから 1.75m の壁を正面から照らしたとき合計が 1 になる強さ(見込み。元の映像は自動露出なので物理的な強さは分からない)
   const U = { uLamp: { value: lampHome.clone() }, uCam: { value: new THREE.Vector3() }, uLP: { value: new THREE.Vector4(1.8, 0.62, 0.25, 1.2) },
-    uMask2: { value: mask2 }, uDelight: { value: 1 }, uLight: { value: 1 }, uRecolor: { value: 1 }, uDebug: { value: 0 }, uPatch: { value: 0 }, uBoard: { value: 0 }, uKamoi: { value: 0 }, uLcd: { value: 0 }, uDoorLow: { value: 0 }, uShN: { value: 0 }, uShO: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uShU: { value: [0, 1, 2, 3].map(() => new THREE.Vector3(1, 0, 0)) }, uShV: { value: [0, 1, 2, 3].map(() => new THREE.Vector3(0, 1, 0)) }, uLwall: { value: 0 }, uShelf: { value: 0 }, uShelf3: { value: 0 }, uSite: { value: 1 }, uDesk: { value: 0 }, uWood: { value: woodTex ? 1 : 0 }, uWoodD: { value: woodTex ? woodTex[0] : mask }, uWoodN: { value: woodTex ? woodTex[1] : mask }, uGlow: { value: GLOWS.map((g) => new THREE.Vector3(...g)) } };
+    uMask2: { value: mask2 }, uDelight: { value: 1 }, uLight: { value: 1 }, uRecolor: { value: 1 }, uDebug: { value: 0 }, uPatch: { value: 0 }, uBoard: { value: 0 }, uKamoi: { value: 0 }, uLcd: { value: 0 }, uDoorLow: { value: 0 }, uShN: { value: 0 }, uShoji3: { value: 0 }, uShO: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uShU: { value: [0, 1, 2, 3].map(() => new THREE.Vector3(1, 0, 0)) }, uShV: { value: [0, 1, 2, 3].map(() => new THREE.Vector3(0, 1, 0)) }, uLwall: { value: 0 }, uShelf: { value: 0 }, uShelf3: { value: 0 }, uSite: { value: 1 }, uDesk: { value: 0 }, uWood: { value: woodTex ? 1 : 0 }, uWoodD: { value: woodTex ? woodTex[0] : mask }, uWoodN: { value: woodTex ? woodTex[1] : mask }, uGlow: { value: GLOWS.map((g) => new THREE.Vector3(...g)) } };
   const UD = { uDeskTex: { value: desk ? desk.tex : mask }, uDeskKeep: { value: desk ? desk.keep : mask }, uDeskRect: { value: new THREE.Vector4(...(desk ? desk.info.rect : [0, 0, 1, 1])) }, uDeskPlane: { value: new THREE.Vector3(...(desk ? desk.info.plane : [0, 0, 0])) },
     uDeskUv: { value: desk ? new THREE.Vector3(desk.info.flip[0], desk.info.flip[1], desk.info.aspect_tex / desk.info.aspect_rect) : new THREE.Vector3(0, 0, 1) } };
   const roomMat = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS_ROOM, fragmentShader: roomFrag, side: THREE.DoubleSide,

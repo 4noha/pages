@@ -8,7 +8,7 @@ uniform highp sampler2D uMap, uMask;
 uniform sampler2D uMask2;   // 濃い色の横木・鴨居・長押(v27。正面図で横に 30cm 以上続く帯として形で決めた分。pbr/make_maps.py)
 uniform vec3 uLamp, uCam;
 uniform vec4 uLP;                 // 灯りの強さ, 環境光, 回り込み, 距離の下駄
-uniform float uDelight, uLight, uRecolor, uDebug, uPatch, uBoard, uKamoi, uShelf, uShelf3, uSite, uLcd, uLwall, uDoorLow, uShN;
+uniform float uDelight, uLight, uRecolor, uDebug, uPatch, uBoard, uKamoi, uShelf, uShelf3, uShoji3, uSite, uLcd, uLwall, uDoorLow, uShN;
 uniform vec3 uShO[4], uShU[4], uShV[4];   // 色紙の四角(左上の角、右への辺、下への辺。部屋の座標)
 uniform highp sampler2D uDeskTex, uDeskKeep; uniform vec4 uDeskRect; uniform vec3 uDeskPlane; uniform vec3 uDeskUv; uniform float uDesk;   // 大きい机の天板: 木目の画像、塗り分け、四角(x0, y0, 幅, 奥行き)、平面、(左右を返す, 上下を返す, 縦の縮み)
 uniform highp sampler2D uWoodD, uWoodN; uniform float uWood;   // 木部の細部(v25): 接写から作った「細部の倍率」と「法線・つや」。pbr/make_wood_tile.py
@@ -107,7 +107,8 @@ void main() {
         if (r.y > 3.595) { vec3 pc = texture(uMap, vUv).rgb; float mx = max(pc.r, max(pc.g, pc.b)), mn = min(pc.r, min(pc.g, pc.b)); keep = mx > 0.45 && (mx - mn) < 0.18 * mx && !(r.x > 1.906 && r.z < top + 0.12); }   // v98: 右端の低い段のすぐ上は残さない(前のスキャンのカードのへりが白くて紙と見分けられず、帯になって残っていた)   // 奥の 3cm は、障子紙(明るくて色が薄い)なら残す。紙が手前へふくらんだ所に穴をあけない
         if (!keep) discard; } }                                         // 奥は障子の面(y 3.64 前後)の 1.5cm 手前まで
     if (r.x >= 2.094 && r.x < 2.124 && r.y > 3.405 && r.y < 3.600 && r.z > 0.060 && r.z < 0.259) discard;   // 右端の箱の側板の外側の皮
-    if (r.x > 1.916 && r.x < 2.124 && r.y >= 3.595 && r.y < (r.x < 2.108 && r.z < 0.300 ? 3.686 : 3.670) && r.z > 0.030 && r.z < 0.391) discard;   // v115: 右端の低い箱の奥(障子との間 約 8cm)は何もない空間。箱の天板の高さに張っていたスキャンの膜と切れ端を捨てる
+    if (r.x > 1.916 && r.x < 2.124 && r.y >= 3.595 && r.y < 3.670 && r.z > 0.035 && r.z < 0.391) discard;   // v115: 右端の低い箱の奥(障子との間 約 8cm)は何もない空間。箱の天板の高さに張っていたスキャンの膜と切れ端を捨てる
+    if (uShoji3 > 0.5 && r.x > 1.753 && r.x < 2.541 && r.z > (r.y > 3.672 ? 0.012 : 0.035) && r.z < 1.7175 && r.y > 3.650 && r.y < 3.760) discard;   // v117: 右から 2 枚目の障子の内側(縦がまちの間、上の横がまちの下)は、平らに作り直した障子(shelf3d/make_shoji_panel.py。絵はスキャンのまま)に置き換える。作り直した方が読めたときだけ(uShoji3)
   }
   if (uShelf > 0.5) {                                                                                // v34: 書棚。箱の中(表の面の少し手前から箱の奥まで、天板のすぐ下まで)のスキャンを捨てて、写真を貼った平らな面(shelf/shelf.js)に置き換える。天板と、上に載っている物は捨てない
     vec3 r = vRoom;
