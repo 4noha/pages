@@ -80,6 +80,19 @@ export function setupShelf3d(scene, U, version, renderer, SHELF_VS, onReady) {  
         const m = new THREE.Mesh(g, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: SHELF_VS, fragmentShader: frag, side: THREE.DoubleSide,
           uniforms: { ...U, uMap: { value: dummy }, uMask: { value: dummy }, uBake: { value: dummy }, uBakeRect: { value: new THREE.Vector4(0, 0, 1, 0) }, uShTex: { value: tex } } }));
         m.name = 'shelf3d_stepC'; m.frustumCulled = false; gltf.scene.add(m); } }
+    const scp = await fetch(new URL(`../assets/shelf3d/stepC_plate.json?v=${version}`, import.meta.url)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (scp) {                                                                                   // v114: 右端の低い段の天板(奥は障子まで)・右の側面・手前の小口を 1 つの形で描き直す(assets/shelf3d/stepC_plate.json、shelf3d/make_stepC_plate.py)。板の奥に単色の面とスキャンの切れ端が段々に重なり、右の側面は縁が破れていた
+      const tex = await loadTex(scp.image);
+      if (tex) { gltf.scene.updateMatrixWorld(true); gltf.scene.traverse((o) => { if (scp.hide_meshes.includes(o.name)) o.visible = false; });
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(scp.pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(scp.uv, 2)); g.setIndex(scp.idx); g.computeVertexNormals();
+        const m = new THREE.Mesh(g, shMat(tex)); m.name = 'shelf3d_stepC_plate'; m.frustumCulled = false; gltf.scene.add(m);
+        const scan = gltf.scene.getObjectByName(scp.cut_mesh);                                     // スキャンから、この箱の天板の上・奥・右の側面の面を外す(部屋の座標の箱。三角形の中心で判定。nx_min があれば +x(箱の外)を向いた面だけ。箱の内側を向いた柱の面は残す)
+        if (scan && scan.geometry.index) { const P = scan.geometry.attributes.position, I = scan.geometry.index.array, keep = [], q = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], e1 = new THREE.Vector3(), e2 = new THREE.Vector3(); let cut = 0;
+          for (let i = 0; i < I.length; i += 3) { let x = 0, y = 0, z = 0; for (let k = 0; k < 3; k++) { q[k].fromBufferAttribute(P, I[i + k]).applyMatrix4(scan.matrixWorld); x += q[k].x / 3; y += -q[k].z / 3; z += q[k].y / 3; }
+            let nx = null, hit = false; for (const c of scp.cuts) { if (!(x > c.x0 && x < c.x1 && y > c.y0 && y < c.y1 && z > c.z0 && z < c.z1)) continue;
+              if (c.nx_min != null) { if (nx === null) nx = e1.subVectors(q[1], q[0]).cross(e2.subVectors(q[2], q[0])).normalize().x; if (nx < c.nx_min) continue; } hit = true; break; }
+            if (hit) { cut++; continue; } keep.push(I[i], I[i + 1], I[i + 2]); }
+          scan.geometry.setIndex(keep); st.stepC_plate_cut = cut; } } }
     {                                                                                            // v101: ぬいぐるみの下のフレークシールの上にかぶさっている、スキャンの切れ端(ぬいぐるみの下から天板へ垂れた膜)を外す。シール(名前に sticker が付く板)の真上 CLEAN_UP m まで
       const scan = gltf.scene.getObjectByName('mesh_tex'), boxes = [], bb = new THREE.Box3(), PAD = 0.002, CLEAN_UP = (backs && backs.sticker_clear_up_m) || 0.008;
       gltf.scene.updateMatrixWorld(true); gltf.scene.traverse((o) => { if (o.isMesh && /sticker/.test(o.name)) { bb.setFromObject(o); boxes.push([bb.min.x - PAD, bb.max.x + PAD, -bb.max.z - PAD, -bb.min.z + PAD, bb.min.y - 0.002, bb.max.y + CLEAN_UP]); } });
