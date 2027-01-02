@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1a3a2a">
+  <meta name="description" content="スマホでもPCでもすぐ振れるサイコロ。設定から出目の出やすさを変えられます。">
+  <link rel="shortcut icon" type="image/x-icon" href="../favicon.ico">
+  <title>サイコロ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <h1>サイコロ</h1>
+      <button type="button" class="icon-btn" id="open-settings" aria-haspopup="dialog" aria-controls="settings" aria-label="設定">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path fill="currentColor" d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 13.9 2h-3.8a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.55-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.7 8.48a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.82 14.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.23.4.32.64.22l2.39-.96c.5.39 1.04.7 1.63.94l.36 2.54c.05.24.26.42.5.42h3.8c.24 0 .45-.18.5-.42l.36-2.54c.59-.24 1.13-.55 1.63-.94l2.39.96c.24.1.51 0 .64-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/>
+        </svg>
+      </button>
+    </header>
+
+    <main class="stage">
+      <p class="hint" id="hint">サイコロか「振る」をタップ</p>
+
+      <div class="dice-row" id="dice-row" role="group" aria-label="サイコロ"></div>
+
+      <p class="result" id="result" aria-live="polite">—</p>
+
+      <button type="button" class="roll-btn" id="roll-btn">振る</button>
+
+      <section class="history" aria-label="履歴">
+        <div class="history-head">
+          <h2>履歴</h2>
+          <button type="button" class="text-btn" id="clear-history">消す</button>
+        </div>
+        <ol class="history-list" id="history-list"></ol>
+      </section>
+    </main>
+  </div>
+
+  <div class="backdrop" id="backdrop" hidden></div>
+
+  <aside class="sheet" id="settings" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h2 id="settings-title">設定</h2>
+      <button type="button" class="icon-btn" id="close-settings" aria-label="設定を閉じる">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path fill="currentColor" d="M18.3 5.71 12 12.01 5.7 5.7 4.29 7.11 10.59 13.4 4.29 19.7 5.7 21.11 12 14.82 18.3 21.11 19.71 19.7 13.41 13.4 19.71 7.11z"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="sheet-body">
+      <section class="block">
+        <h3>サイコロの数</h3>
+        <div class="count-row" id="count-row" role="radiogroup" aria-label="サイコロの数"></div>
+      </section>
+
+      <section class="block">
+        <div class="block-head">
+          <h3>出目の出やすさ</h3>
+          <button type="button" class="text-btn" id="reset-weights">均等に戻す</button>
+        </div>
+        <p class="help">数字が大きいほど、その目が出やすくなります。確率は自動で計算されます。</p>
+        <div class="weights" id="weights"></div>
+      </section>
+
+      <section class="block">
+        <label class="toggle">
+          <span>効果音</span>
+          <input type="checkbox" id="sound-toggle" checked>
+        </label>
+      </section>
+    </div>
+  </aside>
+
+  <script src="app.js"></script>
+</body>
+</html>
