@@ -110,8 +110,8 @@ button, input {
   justify-content: center;
   align-items: center;
   gap: 18px 22px;
-  min-height: calc(var(--size) + 56px);
-  padding-top: 18px;
+  min-height: calc(var(--size) + 88px);
+  padding-top: 48px;
   --half: calc(var(--size) / 2);
 }
 
