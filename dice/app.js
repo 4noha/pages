@@ -156,7 +156,7 @@
           : Math.min(window.innerWidth * 0.22, 96)
     );
     diceRow.style.setProperty("--size", `${px}px`);
-    diceRow.style.setProperty("--half", `${px / 2}px`);
+    diceRow.style.setProperty("--half", `${px / 2 - 0.4}px`);
   }
 
   function renderDice() {

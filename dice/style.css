@@ -15,7 +15,7 @@
   --danger: #e8a0a0;
   --size: min(42vw, 168px);
   --half: calc(var(--size) / 2);
-  --radius: 11px;
+  --radius: 7px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -110,7 +110,8 @@ button, input {
   justify-content: center;
   align-items: center;
   gap: 18px 22px;
-  min-height: calc(var(--size) + 28px);
+  min-height: calc(var(--size) + 56px);
+  padding-top: 18px;
   --half: calc(var(--size) / 2);
 }
 
@@ -152,10 +153,10 @@ button, input {
 
 .face {
   position: absolute;
-  top: -1px;
-  left: -1px;
-  width: calc(100% + 2px);
-  height: calc(100% + 2px);
+  top: -1.5px;
+  left: -1.5px;
+  width: calc(100% + 3px);
+  height: calc(100% + 3px);
   border-radius: var(--radius);
   background:
     linear-gradient(145deg, #fffaf1 0%, var(--ivory) 46%, var(--ivory-shadow) 100%);
