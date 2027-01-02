@@ -147,11 +147,22 @@
     return { btn, cube, rotation: { x: -12, y: 18 } };
   }
 
+  function applyDieSize() {
+    const px = Math.round(
+      settings.count === 1
+        ? Math.min(window.innerWidth * 0.42, 168)
+        : settings.count <= 3
+          ? Math.min(window.innerWidth * 0.28, 120)
+          : Math.min(window.innerWidth * 0.22, 96)
+    );
+    diceRow.style.setProperty("--size", `${px}px`);
+    diceRow.style.setProperty("--half", `${px / 2}px`);
+  }
+
   function renderDice() {
     diceRow.innerHTML = "";
     cubes = [];
-    const size = settings.count === 1 ? "" : settings.count <= 3 ? "min(28vw, 120px)" : "min(22vw, 96px)";
-    diceRow.style.setProperty("--size", size || "min(42vw, 168px)");
+    applyDieSize();
     for (let i = 0; i < settings.count; i++) {
       const die = createDie(i);
       diceRow.appendChild(die.btn);
@@ -211,7 +222,7 @@
         saveSettings();
         renderCount();
         renderDice();
-        resultEl.textContent = "—";
+        resultEl.textContent = "";
       });
       countRow.appendChild(btn);
     }
@@ -369,6 +380,8 @@
       roll();
     }
   });
+
+  window.addEventListener("resize", applyDieSize);
 
   renderDice();
   renderWeights();
